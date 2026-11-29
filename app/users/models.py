@@ -1,5 +1,5 @@
 from datetime import date
-from uuid import UUID, uuid4
+from uuid import UUID
 
 from pydantic import EmailStr, computed_field, field_validator
 from sqlalchemy import Column, text

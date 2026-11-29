@@ -65,12 +65,12 @@ class UserData(BaseModel):
 
     @computed_field
     @property
-    def full_name(self):
+    def full_name(self) -> str:
         return f"{self.first_name} {self.last_name}"
 
     @computed_field
     @property
-    def age(self):
+    def age(self) -> int:
         today = date.today()
         return (
             today.year

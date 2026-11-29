@@ -2,10 +2,11 @@ from datetime import UTC, datetime, timedelta
 from uuid import UUID
 
 import jwt
-from fastapi import HTTPException, Response
+from fastapi import HTTPException, Response, status
+from pwdlib import PasswordHash
 
 from app.users.repository import UserRepository
-from app.users.schemas import CreateUser, UpdateUser
+from app.users.schemas import CreateUser, LoginUser, UpdateUser
 
 JWT_ALO = "HS256"
 COOKIE_NAME = "access_token"
@@ -22,8 +23,41 @@ class UserService:
     def get_user(self, email: str):
         return self.repo.find_by_email(email)
 
-    def login_user(self):
-        pass
+    def login_user(self, res: Response, data: LoginUser):
+        user = self.repo.find_by_email(data.email)
+        if not PasswordHash.recommended().verify(
+            hash=user.password, password=data.password
+        ):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid Password"
+            )
+
+        refresh_token = self.__create_jwt_token(
+            user.id,
+            user.email,
+            datetime.now(UTC) + timedelta(minutes=REFRESH_TOKEN_EXPIRE_DAY),
+        )
+
+        access_token = self.__create_jwt_token(
+            user.id,
+            user.email,
+            datetime.now(UTC) + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
+        )
+
+        # set the refresh token in the database
+        self.repo.update_user(UpdateUser(refresh_token=refresh_token))
+
+        res.set_cookie(
+            key=COOKIE_NAME,
+            value=access_token,
+            path="/",
+            secure=True,
+            httponly=True,
+            samesite="lax",
+            max_age=COOKIE_EXPIRE,
+        )
+
+        return user
 
     def logout_user(self, user_id: str, res: Response):
         self.repo.clear_refresh_token(user_id)
