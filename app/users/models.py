@@ -19,7 +19,7 @@ class User(SQLModel, table=True):
         ),
     )
     email: EmailStr = Field(sa_type=AutoString, unique=True, index=True)
-    password: str = Field(min_length=8, max_length=64)
+    password: str = Field(min_length=8, max_length=2000)
     dob: date = Field(sa_column=Column(DateTime, nullable=False))
     first_name: str = Field(index=True, min_length=2, max_length=50)
     last_name: str = Field(min_length=2, max_length=50)

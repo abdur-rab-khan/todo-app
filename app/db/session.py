@@ -15,4 +15,8 @@ engine = create_engine(DATABASE_URL, echo=True)
 # Making for dependency injection, so that anyone can easily inject it
 def get_session():
     with Session(engine) as session:
-        yield session
+        try:
+            yield session
+        except Exception:
+            session.rollback()
+            raise

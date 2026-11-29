@@ -1,5 +1,6 @@
 import re
 from datetime import date
+from uuid import UUID
 
 from pydantic import BaseModel, EmailStr, Field, computed_field, field_validator
 
@@ -35,7 +36,6 @@ class LoginUser(BaseModel):
 
 
 class CreateUser(BaseModel):
-    id: str
     dob: date
     email: EmailStr
     first_name: str = Field(min_length=2, max_length=50)
@@ -55,13 +55,12 @@ class CreateUser(BaseModel):
 
 
 class UserData(BaseModel):
-    id: str
+    id: UUID
     dob: date
     email: EmailStr
     first_name: str = Field(min_length=2, max_length=50)
     last_name: str = Field(min_length=2, max_length=50)
     profile_url: str = Field(max_length=2083)
-    password: str = Field(min_length=8, max_length=64)
 
     @computed_field
     @property

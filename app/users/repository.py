@@ -1,5 +1,5 @@
 from pwdlib import PasswordHash
-from sqlmodel import Column, Session, select
+from sqlmodel import Session, select
 
 from app.users.models import User
 from app.users.schemas import CreateUser, UpdateUser
@@ -10,7 +10,10 @@ class UserRepository:
         self.db = db
 
     def find_by_email(self, email: str):
-        return self.db.exec(select(User).where(Column(email) == email)).one()
+        return self.db.exec(select(User).where(User.email == email)).first()
+
+    def find_by_id(self, id: str):
+        return self.db.exec(select(User).where(User.id == id)).first()
 
     def create_user(self, data: CreateUser):
         password_hash = PasswordHash.recommended()

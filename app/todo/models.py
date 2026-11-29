@@ -18,7 +18,7 @@ class Todo(SQLModel, table=True):
     title: str = Field(min_length=5, max_items=255)
     description: str = Field(default="", min_length=5, max_length=500, nullable=True)
     is_done: bool = Field(default=False)
-    user_id: UUID = Field(sa_type=PG_UUID(), nullable=False)
+    user_id: UUID = Field(sa_type=PG_UUID(), nullable=False, foreign_key="users.id")
 
     # 👉 "server_default" run when generates an INSERT statement, if application does not provide anything database will
     #     automatically run "func.now()"

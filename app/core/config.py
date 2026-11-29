@@ -1,14 +1,27 @@
+from datetime import UTC, datetime, timedelta
+
 from pydantic import Field
 from pydantic_settings import BaseSettings
 from sqlalchemy.engine import URL
 
 
 class Settings(BaseSettings):
+    # Postgres DB environment variables
     port: str = Field(validation_alias="PORT")
-    user: str = Field(validation_alias="USER")
-    db_name: str = Field(validation_alias="DATABASE_NAME")
-    host_name: str = Field(validation_alias="HOST_NAME")
-    password: str = Field(validation_alias="PASSWORD")
+    user: str = Field(validation_alias="POSTGRES_USER")
+    db_name: str = Field(validation_alias="POSTGRES_DB")
+    host_name: str = Field(validation_alias="POSTGRES_HOST_NAME")
+    password: str = Field(validation_alias="POSTGRES_PASSWORD")
+
+    # JWT environment variables
+    jwt_algo: str = Field(validation_alias="JWT_ALO")
+    jwt_secret: str = Field(validation_alias="JWT_SECRET")
+
+    refresh_token_expire: int = 15 * 60
+    access_token_expire: int = 30 * 24 * 3600
+
+    access_token_path: str = "/"
+    refresh_token_path: str = "/auth/refresh"
 
     model_config = {"env_file": ".env"}
 
@@ -29,4 +42,4 @@ class Settings(BaseSettings):
         ).render_as_string(hide_password=False)
 
 
-settings = Settings()
+settings = Settings()  # pyright: ignore[reportCallIssue]
