@@ -1,5 +1,3 @@
-from datetime import UTC, datetime, timedelta
-
 from pydantic import Field
 from pydantic_settings import BaseSettings
 from sqlalchemy.engine import URL
@@ -17,8 +15,8 @@ class Settings(BaseSettings):
     jwt_algo: str = Field(validation_alias="JWT_ALO")
     jwt_secret: str = Field(validation_alias="JWT_SECRET")
 
-    refresh_token_expire: int = 15 * 60
-    access_token_expire: int = 30 * 24 * 3600
+    access_token_expire: int = 15 * 60
+    refresh_token_expire: int = 30 * 24 * 3600
 
     access_token_path: str = "/"
     refresh_token_path: str = "/auth/refresh"

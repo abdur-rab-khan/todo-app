@@ -1,5 +1,9 @@
+from uuid import UUID
+
+from fastapi import HTTPException
 from pwdlib import PasswordHash
 from sqlmodel import Session, select
+from starlette import status
 
 from app.users.models import User
 from app.users.schemas import CreateUser, UpdateUser
@@ -35,8 +39,18 @@ class UserRepository:
         return user
 
     def clear_refresh_token(self, user_id: str):
-        user = self.db.exec(select(User).where(id == user_id)).one()
+        user = self.db.exec(select(User).where(User.id == user_id)).one()
         user.refresh_token = None
+        self.db.add(user)
+        self.db.commit()
+
+    def refresh_token(self, user_id: str, refresh_token: str):
+        user = self.find_by_id(user_id)
+        if user is None:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST, detail="User does not exists"
+            )
+        user.refresh_token = refresh_token
         self.db.add(user)
         self.db.commit()
 

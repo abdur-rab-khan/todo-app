@@ -54,7 +54,7 @@ class UserService:
         )
 
         # set the refresh token in the database
-        self.repo.update_user(UpdateUser(refresh_token=refresh_token))
+        self.repo.refresh_token(str(user.id), refresh_token)
 
         res.set_cookie(
             key=ACCESS_COOKIE_NAME,
@@ -65,7 +65,6 @@ class UserService:
             samesite="lax",
             max_age=ACCESS_TOKEN_EXPIRE,
         )
-
         res.set_cookie(
             key=REFRESH_COOKIE_NAME,
             value=refresh_token,
@@ -103,6 +102,7 @@ class UserService:
             raise HTTPException(status_code=400, detail="Email already exist")
 
         user = self.repo.create_user(data)
+
         access_token = self.__create_jwt_token(
             user.id,
             user.email,
@@ -110,11 +110,11 @@ class UserService:
             ACCESS_TOKEN_EXPIRE,
         )
         refresh_token = self.__create_jwt_token(
-            user.id, user.email, "access", ACCESS_TOKEN_EXPIRE
+            user.id, user.email, "refresh", REFRESH_TOKEN_EXPIRE
         )
 
-        # adding the fresh token
-        self.repo.update_user(UpdateUser(refresh_token=refresh_token))
+        # adding the refresh token for the first time
+        self.repo.refresh_token(str(user.id), refresh_token)
 
         res.set_cookie(
             key=ACCESS_COOKIE_NAME,
@@ -125,8 +125,6 @@ class UserService:
             samesite="lax",
             max_age=ACCESS_TOKEN_EXPIRE,
         )
-
-        # Set only once once access_token is expired and wants to refresh it
         res.set_cookie(
             key=REFRESH_COOKIE_NAME,
             value=refresh_token,
@@ -155,7 +153,7 @@ class UserService:
                 headers={"WWW-Authenticate": "Bearer"},
             ) from None
 
-        if payload.get("type") != REFRESH_COOKIE_NAME:
+        if payload.get("type") != "refresh":
             raise HTTPException(401, "Session revoked")
 
         user = self.repo.find_by_id(payload["sub"])

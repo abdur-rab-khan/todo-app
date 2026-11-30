@@ -1,6 +1,4 @@
-from typing import Annotated
-
-from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response, status
+from fastapi import APIRouter, Cookie, Depends, Request, Response
 
 from app.core.authentication import authentication
 from app.users.dependencies import get_user_service
@@ -28,16 +26,18 @@ def login_user(
     return service.login_user(res, data)
 
 
-@user_router.post("/sign-out")
+@user_router.post("/sign-out", dependencies=[Depends(authentication)])
 def sign_out(
     req: Request,
     res: Response,
     service: UserService = Depends(get_user_service),  # noqa: B008
 ):
-    return service.logout_user(req.state.user_id, res)
+    return service.logout_user(req.state.id, res)
 
 
-@user_router.patch("update-user", response_model=UserData)
+@user_router.patch(
+    "/update-user", response_model=UserData, dependencies=[Depends(authentication)]
+)
 def update_user(data: UpdateUser, service: UserService = Depends(get_user_service)):  # noqa: B008
     return service.update_user(data)
 
@@ -52,7 +52,7 @@ def get_user(req: Request, service: UserService = Depends(get_user_service)):  #
 @user_router.post("/auth/refresh")
 def refresh_token(
     res: Response,
-    refresh_token: str | None = Header(),
+    refresh_token: str | None = Cookie(),
     service: UserService = Depends(get_user_service),  # noqa: B008
 ):
     return service.refresh(refresh_token, res)
