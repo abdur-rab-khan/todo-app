@@ -30,6 +30,46 @@ class UserService:
     def get_user(self, email: str):
         return self.repo.find_by_email(email)
 
+    def create_user(self, data: CreateUser, res: Response):
+        if self.repo.find_by_email(data.email):
+            raise HTTPException(status_code=400, detail="Email already exist")
+
+        user = self.repo.create_user(data)
+
+        access_token = self.__create_jwt_token(
+            user.id,
+            user.email,
+            "access",
+            ACCESS_TOKEN_EXPIRE,
+        )
+        refresh_token = self.__create_jwt_token(
+            user.id, user.email, "refresh", REFRESH_TOKEN_EXPIRE
+        )
+
+        # adding the refresh token for the first time
+        self.repo.refresh_token(str(user.id), refresh_token)
+
+        res.set_cookie(
+            key=ACCESS_COOKIE_NAME,
+            value=access_token,
+            path=ACCESS_TOKEN_PATH,
+            secure=True,
+            httponly=True,
+            samesite="lax",
+            max_age=ACCESS_TOKEN_EXPIRE,
+        )
+        res.set_cookie(
+            key=REFRESH_COOKIE_NAME,
+            value=refresh_token,
+            path=REFRESH_TOKEN_PATH,
+            secure=True,
+            httponly=True,
+            samesite="lax",
+            max_age=REFRESH_TOKEN_EXPIRE,
+        )
+
+        return user
+
     def login_user(self, res: Response, data: LoginUser):
         user = self.repo.find_by_email(data.email)
         if not user or not PasswordHash.recommended().verify(
@@ -94,48 +134,8 @@ class UserService:
             samesite="lax",
         )
 
-    def update_user(self, data: UpdateUser):
-        return self.repo.update_user(data)
-
-    def create_user(self, data: CreateUser, res: Response):
-        if self.repo.find_by_email(data.email):
-            raise HTTPException(status_code=400, detail="Email already exist")
-
-        user = self.repo.create_user(data)
-
-        access_token = self.__create_jwt_token(
-            user.id,
-            user.email,
-            "access",
-            ACCESS_TOKEN_EXPIRE,
-        )
-        refresh_token = self.__create_jwt_token(
-            user.id, user.email, "refresh", REFRESH_TOKEN_EXPIRE
-        )
-
-        # adding the refresh token for the first time
-        self.repo.refresh_token(str(user.id), refresh_token)
-
-        res.set_cookie(
-            key=ACCESS_COOKIE_NAME,
-            value=access_token,
-            path=ACCESS_TOKEN_PATH,
-            secure=True,
-            httponly=True,
-            samesite="lax",
-            max_age=ACCESS_TOKEN_EXPIRE,
-        )
-        res.set_cookie(
-            key=REFRESH_COOKIE_NAME,
-            value=refresh_token,
-            path=REFRESH_TOKEN_PATH,
-            secure=True,
-            httponly=True,
-            samesite="lax",
-            max_age=REFRESH_TOKEN_EXPIRE,
-        )
-
-        return user
+    def update_user(self, id: str, data: UpdateUser):
+        return self.repo.update_user(id, data)
 
     def refresh(self, refresh_token: str | None, res: Response):
         # If refresh_token isn't there in the header mean it's time to sign-in again
@@ -166,6 +166,9 @@ class UserService:
         new_refresh = self.__create_jwt_token(
             user.id, user.email, "refresh", REFRESH_TOKEN_EXPIRE
         )
+
+        # updating the refresh token in the db as well
+        self.repo.refresh_token(str(user.id), new_refresh)
 
         res.set_cookie(
             ACCESS_COOKIE_NAME,

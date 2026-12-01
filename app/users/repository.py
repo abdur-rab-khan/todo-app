@@ -54,5 +54,32 @@ class UserRepository:
         self.db.add(user)
         self.db.commit()
 
-    def update_user(self, data: UpdateUser):
-        pass
+    def update_user(self, id: str, data: UpdateUser):
+        user = self.find_by_id(id)
+
+        if not user:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid user id"
+            )
+
+        # If user tried to provide any infromation in the data i'll update it except password and refresh token
+        if data.email:
+            user.email = data.email
+
+        if data.dob:
+            user.dob = data.dob
+
+        if data.first_name:
+            user.first_name = data.first_name
+
+        if data.last_name:
+            user.last_name = data.last_name
+
+        if data.profile_url:
+            user.profile_url = data.profile_url
+
+        self.db.add(user)
+        self.db.commit()
+        self.db.refresh(user)
+
+        return user

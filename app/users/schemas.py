@@ -84,4 +84,3 @@ class UpdateUser(BaseModel):
     first_name: str | None = Field(default=None, min_length=2, max_length=50)
     last_name: str | None = Field(default=None, min_length=2, max_length=50)
     profile_url: str | None = Field(default=None, max_length=2083)
-    password: str | None = Field(default=None, min_length=8, max_length=64)

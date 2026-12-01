@@ -1,3 +1,5 @@
+from typing import Annotated
+
 from fastapi import APIRouter, Cookie, Depends, Request, Response
 
 from app.core.authentication import authentication
@@ -38,8 +40,12 @@ def sign_out(
 @user_router.patch(
     "/update-user", response_model=UserData, dependencies=[Depends(authentication)]
 )
-def update_user(data: UpdateUser, service: UserService = Depends(get_user_service)):  # noqa: B008
-    return service.update_user(data)
+def update_user(
+    data: UpdateUser,
+    req: Request,
+    service: UserService = Depends(get_user_service),  # noqa: B008
+):
+    return service.update_user(req.state.id, data)
 
 
 @user_router.get(
@@ -52,7 +58,7 @@ def get_user(req: Request, service: UserService = Depends(get_user_service)):  #
 @user_router.post("/auth/refresh")
 def refresh_token(
     res: Response,
-    refresh_token: str | None = Cookie(),
     service: UserService = Depends(get_user_service),  # noqa: B008
+    refresh_token: Annotated[str | None, Cookie(alias="refresh_token")] = None,
 ):
     return service.refresh(refresh_token, res)
