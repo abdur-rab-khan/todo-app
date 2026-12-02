@@ -4,6 +4,7 @@ from uuid import UUID
 
 import jwt
 from fastapi import HTTPException, Response, status
+from fastapi.responses import JSONResponse
 from pwdlib import PasswordHash
 
 from app.core.config import settings
@@ -185,6 +186,10 @@ class UserService:
             httponly=True,
             samesite="lax",
             max_age=REFRESH_TOKEN_EXPIRE,
+        )
+
+        return JSONResponse(
+            status_code=200, content={"status": True, "message": "Token is refreshed"}
         )
 
     # Private method for creating refresh token

@@ -1,7 +1,7 @@
 from typing import Annotated
 
 import jwt
-from fastapi import Cookie, Depends, Header, HTTPException, Request, status
+from fastapi import Cookie, Depends, HTTPException, Request, status
 from starlette.status import HTTP_401_UNAUTHORIZED
 
 from app.core.config import settings
@@ -12,7 +12,7 @@ from app.users.service import UserService
 def authentication(
     req: Request,
     service: UserService = Depends(get_user_service),  # noqa: B008
-    access_token: Annotated[str | None, Header(alias="access_token")] = None,  # noqa: B008
+    access_token: Annotated[str | None, Cookie(alias="access_token")] = None,  # noqa: B008
 ):
     if not access_token:
         raise HTTPException(
