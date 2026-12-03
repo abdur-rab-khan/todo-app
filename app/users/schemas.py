@@ -2,7 +2,14 @@ import re
 from datetime import date
 from uuid import UUID
 
-from pydantic import BaseModel, EmailStr, Field, computed_field, field_validator
+from pydantic import (
+    BaseModel,
+    EmailStr,
+    Field,
+    computed_field,
+    field_validator,
+    model_validator,
+)
 
 PASSWORD_REGEX = re.compile(
     r"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9\s])\S{8,64}$"
@@ -84,3 +91,18 @@ class UpdateUser(BaseModel):
     first_name: str | None = Field(default=None, min_length=2, max_length=50)
     last_name: str | None = Field(default=None, min_length=2, max_length=50)
     profile_url: str | None = Field(default=None, max_length=2083)
+
+    @model_validator(mode="after")
+    def validate_update(self):
+        if all(
+            v is None
+            for v in (
+                self.email,
+                self.dob,
+                self.first_name,
+                self.last_name,
+                self.profile_url,
+            )
+        ):
+            raise ValueError("At least one field must be provided for update")
+        return self

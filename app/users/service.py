@@ -159,6 +159,7 @@ class UserService:
 
         user = self.repo.find_by_id(payload["sub"])
         if user is None or user.refresh_token != refresh_token:
+            self.logout_user(payload["sub"], res)
             raise HTTPException(401, "Session revoked")
 
         new_access = self.__create_jwt_token(
@@ -172,24 +173,22 @@ class UserService:
         self.repo.refresh_token(str(user.id), new_refresh)
 
         res.set_cookie(
-            ACCESS_COOKIE_NAME,
+            key=ACCESS_COOKIE_NAME,
             value=new_access,
-            path="/",
+            path=ACCESS_TOKEN_PATH,
+            secure=True,
             httponly=True,
             samesite="lax",
             max_age=ACCESS_TOKEN_EXPIRE,
         )
         res.set_cookie(
-            REFRESH_COOKIE_NAME,
+            key=REFRESH_COOKIE_NAME,
             value=new_refresh,
-            path="/auth/refresh",
+            path=REFRESH_TOKEN_PATH,
+            secure=True,
             httponly=True,
             samesite="lax",
             max_age=REFRESH_TOKEN_EXPIRE,
-        )
-
-        return JSONResponse(
-            status_code=200, content={"status": True, "message": "Token is refreshed"}
         )
 
     # Private method for creating refresh token

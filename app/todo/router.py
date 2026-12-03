@@ -1,5 +1,4 @@
 from fastapi import APIRouter, Depends, Request
-from sqlmodel import Sequence
 
 from app.core.authentication import authentication
 from app.core.schema import APIResponse
