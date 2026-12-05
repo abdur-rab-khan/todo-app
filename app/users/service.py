@@ -4,7 +4,6 @@ from uuid import UUID
 
 import jwt
 from fastapi import HTTPException, Response, status
-from fastapi.responses import JSONResponse
 from pwdlib import PasswordHash
 
 from app.core.config import settings

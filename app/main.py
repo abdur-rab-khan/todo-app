@@ -13,6 +13,15 @@ app = FastAPI(title="todo-app")
 logger = logging.getLogger(__name__)
 
 
+"""
++------------------------+
+| ❌ Exception Handling  |
++------------------------+
+👉 This is how we customly return the error response if it occurs, in our application.
+👉 We just provide the "EXCEPTION" in the "exception_handler" and it will directly handles it.
+"""
+
+
 @app.exception_handler(SQLAlchemyError)
 async def db_error_handler(request, exc):
     logger.exception("Database error on %s %s", request.method, request.url.path)

@@ -8,6 +8,13 @@ from sqlmodel import AutoString, DateTime, Field, Relationship, SQLModel
 
 from app.users.schemas import validate_password, validate_url
 
+"""
+👉 To customly update the "data-type", "column" we can use "sa_*":
+    1. "sa_type"
+    2. "sa_column"
+    3. "other configurations"
+"""
+
 
 class User(SQLModel, table=True):
     __tablename__ = "users"
